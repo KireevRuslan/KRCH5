@@ -22,10 +22,11 @@ public class OutboxEvent {
 
     }
 
-    public OutboxEvent(UUID eventId, UUID taskId, Instant createdAt) {
+    public OutboxEvent(UUID eventId, UUID taskId, String topic, String payload) {
         this.taskId = taskId;
         this.eventId = eventId;
-        this.createdAt = createdAt;
+        this.payload = payload;
+        this.topic = topic;
     }
 
     @Column(nullable = false)
@@ -35,12 +36,22 @@ public class OutboxEvent {
     private String payload;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private OutboxStatus status = OutboxStatus.PENDING;
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
     @Column
     private Instant sentAt;
+
+    public void markSent() {
+        if (this.status == OutboxStatus.SENT) {
+            return;
+        }
+
+        this.status = OutboxStatus.SENT;
+        this.sentAt = Instant.now();
+    }
 }
 

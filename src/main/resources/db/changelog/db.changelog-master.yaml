@@ -1,5 +1,9 @@
 databaseChangeLog:
   - include:
       file: db/changelog/001-create-conversion-task.yaml
+
   - include:
       file: db/changelog/002-create-inbox.yaml
+
+  - include:
+      file: db/changelog/003-create-outbox.yaml

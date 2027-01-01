@@ -1,0 +1,64 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-outbox
+      author: ruslan
+      changes:
+        - createTable:
+            tableName: outbox
+            columns:
+              - column:
+                  name: event_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: task_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: topic
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: payload
+                  type: TEXT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: sent_at
+                  type: TIMESTAMP WITH TIME ZONE
+
+        - addForeignKeyConstraint:
+            constraintName: fk_outbox_conversion_task
+            baseTableName: outbox
+            baseColumnNames: task_id
+            referencedTableName: conversion_task
+            referencedColumnNames: id
+
+        - createIndex:
+            indexName: idx_outbox_status_created_at
+            tableName: outbox
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: created_at
